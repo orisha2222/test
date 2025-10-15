@@ -1,0 +1,78 @@
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+
+export default function OriFxTestBot() {
+  const beginnerQuestions = [
+    { q: 'What does Forex stand for?', options: ['Foreign Exchange Market', 'Financial Exchange Market', 'Foreign Export Market', 'Fixed Exchange System'], answer: 0 },
+    { q: 'What is a “pip”?', options: ['A broker fee', 'The smallest price change in a currency pair', 'A type of candlestick', 'A lot size'], answer: 1 },
+    { q: 'Which currency pair is known as “The Fiber”?', options: ['EUR/USD', 'GBP/USD', 'USD/JPY', 'AUD/USD'], answer: 0 },
+    { q: 'What does “lot size” measure?', options: ['Amount of profit', 'Size of trade volume', 'Broker’s spread', 'Number of pips'], answer: 1 },
+    { q: 'What session is known for the highest volatility?', options: ['Sydney', 'Tokyo', 'London', 'New York'], answer: 2 },
+    { q: 'What is leverage in Forex?', options: ['Broker commission', 'Borrowed money to trade larger positions', 'Risk-free investment', 'Spread difference'], answer: 1 },
+    { q: 'What is a Stop Loss used for?', options: ['To limit potential loss', 'To double profit', 'To open new trades', 'To track indicators'], answer: 0 },
+    { q: 'What is the opposite of a bullish market?', options: ['Flat market', 'Bearish market', 'Neutral market', 'Green market'], answer: 1 },
+    { q: 'What does a red candlestick indicate?', options: ['Price is going up', 'Price is going down', 'Market is closed', 'No volume'], answer: 1 },
+    { q: 'What is the best time to trade Gold (XAU/USD)?', options: ['London and New York sessions overlap', 'Sydney session', 'Only Asian session', 'During weekends'], answer: 0 },
+  ]
+
+  const intermediateQuestions = [
+    { q: 'What does “Risk-to-Reward Ratio 1:3” mean?', options: ['Risk 3 to make 1', 'Risk 1 to make 3', 'Lose 3 trades, win 1', '3 times leverage'], answer: 1 },
+    { q: 'What does a “Doji” candle represent?', options: ['Strong trend', 'Reversal or indecision', 'Market opening', 'Trend continuation'], answer: 1 },
+    { q: 'What does “support level” mean?', options: ['A price level where sellers dominate', 'A price level where buyers push price up', 'The broker’s minimum deposit', 'A weekly report'], answer: 1 },
+    { q: 'Which of these is a high-impact news event?', options: ['CPI report', 'RSI value', 'Support line break', 'Bollinger Bands'], answer: 0 },
+    { q: 'What’s the best way to manage emotions in trading?', options: ['Trade more when losing', 'Follow a plan and risk rules', 'Skip journaling', 'Avoid stop loss'], answer: 1 },
+    { q: 'What is a “fakeout”?', options: ['A false breakout trapping traders', 'A successful entry', 'Broker manipulation', 'Price rejection'], answer: 0 },
+    { q: 'What timeframe is best for day trading?', options: ['1-minute', '15-minute to 1-hour', '4-hour only', 'Daily'], answer: 1 },
+    { q: 'What happens if leverage is too high?', options: ['Profit becomes guaranteed', 'Risk increases sharply', 'Spread disappears', 'Margin requirement decreases safely'], answer: 1 },
+    { q: 'What is a “margin call”?', options: ['When you close a trade manually', 'When your broker warns your balance is too low', 'A way to increase profit', 'A type of trading signal'], answer: 1 },
+    { q: 'How can traders confirm a trend reversal?', options: ['Using multiple timeframes and confirmation signals', 'One indicator only', 'Random entry', 'Ignoring price action'], answer: 0 },
+  ]
+
+  const allQuestions = [...beginnerQuestions, ...intermediateQuestions]
+  const [step, setStep] = useState(0)
+  const [score, setScore] = useState(0)
+  const [selected, setSelected] = useState(null)
+  const [finished, setFinished] = useState(false)
+
+  const handleNext = () => {
+    if (selected === allQuestions[step].answer) setScore(score + 1)
+    if (step + 1 < allQuestions.length) {
+      setStep(step + 1)
+      setSelected(null)
+    } else {
+      setFinished(true)
+    }
+  }
+
+  if (finished) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen p-4 text-center">
+        <h1 className="text-3xl font-bold mb-4">✅ Test Completed</h1>
+        <p className="text-lg">Your Score: {score} / {allQuestions.length}</p>
+        <Button className="mt-6" onClick={() => { setStep(0); setScore(0); setSelected(null); setFinished(false) }}>Restart Test</Button>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex flex-col items-center justify-center min-h-screen p-4">
+      <Card className="w-full max-w-lg">
+        <CardContent className="p-6">
+          <h2 className="text-xl font-semibold mb-2">Question {step + 1} of {allQuestions.length}</h2>
+          <p className="mb-4">{allQuestions[step].q}</p>
+          <div className="space-y-2">
+            {allQuestions[step].options.map((opt, i) => (
+              <Button key={i} variant={selected === i ? 'default' : 'outline'} className="w-full justify-start" onClick={() => setSelected(i)}>
+                {opt}
+              </Button>
+            ))}
+          </div>
+          <Button className="mt-6 w-full" disabled={selected === null} onClick={handleNext}>
+            {step + 1 === allQuestions.length ? 'Finish' : 'Next'}
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
